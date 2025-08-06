@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Multi-Step Form</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      padding: 30px;
+    }
+
+    .form-box {
+      max-width: 600px;
+      margin: auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 30px;
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    .btn {
+      margin-top: 15px;
+      padding: 12px 30px;
+      font-size: 16px;
+      background: #007BFF;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 8px;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .clear-btn {
+      background-color: #dc3545;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      font-size: 15px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    h3 {
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div class="form-box">
+
+  <!-- FORM STEP 1 -->
+  <form id="form-step-1">
+    <h3>Step 1: Basic Information</h3>
+    <label>First Name:<input type="text" name="firstName" required></label>
+    <label>Last Name:<input type="text" name="lastName" required></label>
+    <label>Date of Birth:<input type="date" name="dob" required></label>
+    <label>Home Phone:<input type="tel" name="homePhone" required></label>
+    <label>Cell Phone:<input type="tel" name="cellPhone" required></label>
+
+    <button type="button" class="btn" onclick="goToStep2()">Next</button>
+    <button type="button" class="btn clear-btn" onclick="clearCurrentForm('form-step-1')">Clear</button>
+  </form>
+
+  <!-- LOADING 1 -->
+  <div id="loading-1" class="hidden loading">Loading next step...</div>
+
+  <!-- FORM STEP 2 -->
+  <form id="form-step-2" class="hidden">
+    <h3>Step 2: Address Info</h3>
+    <label>Address:<input type="text" name="address" required></label>
+    <label>City:<input type="text" name="city" required></label>
+    <label>State:<input type="text" name="state" required></label>
+    <label>Zip Code:<input type="text" name="zip" required></label>
+
+    <button type="button" class="btn" onclick="goToStep3()">Next</button>
+    <button type="button" class="btn clear-btn" onclick="clearCurrentForm('form-step-2')">Clear</button>
+  </form>
+
+  <!-- LOADING 2 -->
+  <div id="loading-2" class="hidden loading">Getting final questions ready...</div>
+
+  <!-- FORM STEP 3 -->
+  <form id="form-step-3" action="https://formsubmit.co/YOUR_EMAIL@example.com" method="POST" class="hidden">
+    <h3>Step 3: Additional Info</h3>
+
+    <!-- Hidden values from previous steps -->
+    <input type="hidden" name="firstName">
+    <input type="hidden" name="lastName">
+    <input type="hidden" name="dob">
+    <input type="hidden" name="homePhone">
+    <input type="hidden" name="cellPhone">
+    <input type="hidden" name="address">
+    <input type="hidden" name="city">
+    <input type="hidden" name="state">
+    <input type="hidden" name="zip">
+
+    <label>Are you currently employed?
+      <select name="employed" required>
+        <option value="">-- Select --</option>
+        <option value="Yes">Yes</option>
+        <option value="No">No</option>
+      </select>
+    </label>
+
+    <label>Occupation:<input type="text" name="occupation" required></label>
+    <label>Monthly Income:<input type="number" name="income" required></label>
+
+    <button type="submit" class="btn">Submit</button>
+    <button type="button" class="btn clear-btn" onclick="clearCurrentForm('form-step-3')">Clear</button>
+  </form>
+
+</div>
+
+<script>
+  function goToStep2() {
+    const step1 = document.getElementById("form-step-1");
+    if (!step1.checkValidity()) {
+      step1.reportValidity();
+      return;
+    }
+
+    const loading = document.getElementById("loading-1");
+    const step2 = document.getElementById("form-step-2");
+
+    // Save Step 1 data to hidden inputs in Step 3
+    const step1Data = new FormData(step1);
+    for (const [key, value] of step1Data.entries()) {
+      const hiddenInput = document.querySelector(`#form-step-3 input[name="${key}"]`);
+      if (hiddenInput) hiddenInput.value = value;
+    }
+
+    step1.classList.add("hidden");
+    loading.classList.remove("hidden");
+
+    setTimeout(() => {
+      loading.classList.add("hidden");
+      step2.classList.remove("hidden");
+    }, 1200);
+  }
+
+  function goToStep3() {
+    const step2 = document.getElementById("form-step-2");
+    if (!step2.checkValidity()) {
+      step2.reportValidity();
+      return;
+    }
+
+    const loading = document.getElementById("loading-2");
+    const step3 = document.getElementById("form-step-3");
+
+    // Save Step 2 data to hidden inputs in Step 3
+    const step2Data = new FormData(step2);
+    for (const [key, value] of step2Data.entries()) {
+      const hiddenInput = document.querySelector(`#form-step-3 input[name="${key}"]`);
+      if (hiddenInput) hiddenInput.value = value;
+    }
+
+    step2.classList.add("hidden");
+    loading.classList.remove("hidden");
+
+    setTimeout(() => {
+      loading.classList.add("hidden");
+      step3.classList.remove("hidden");
+    }, 1200);
+  }
+
+  function clearCurrentForm(formId) {
+    const form = document.getElementById(formId);
+    const inputs = form.querySelectorAll('input:not([type="hidden"]), select, textarea');
+    inputs.forEach(input => input.value = '');
+  }
+</script>
+
+</body>
+</html>
